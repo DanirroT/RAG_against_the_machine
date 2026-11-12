@@ -135,6 +135,7 @@ class FunctHolder(SectionHolder):
     args: list[str]
     returns: str
     docstring: str | None
+    decorators: list[str]
     body: str
 
     def __init__(self, path: Path,
@@ -144,12 +145,15 @@ class FunctHolder(SectionHolder):
                  args: list[str],
                  returns: str,
                  body: str,
-                 docstring: str | None = None) -> None:
+                 docstring: str | None = None,
+                 decorators: list[str] | None = None) -> None:
         super().__init__(path, name, start_line, end_line)
         self.args = args
         self.returns = returns
         self.docstring = docstring
         self.body = body
+        self.decorators = (decorators
+                           if decorators is not None else [])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -159,6 +163,7 @@ class FunctHolder(SectionHolder):
             "args": self.args,
             "returns": self.returns,
             "docstring": self.docstring,
+            "decorators": self.decorators,
             "body": self.body,
         }
 
@@ -168,6 +173,8 @@ class FunctHolder(SectionHolder):
             f"\"args\":\t({' '.join(self.args)})\n" +
             ((f"\"docstring\":\t{self.docstring}\n")
              if self.docstring else "") +
+            ((f"\"decorators\":\t{', '.join(self.decorators)}\n")
+             if self.decorators else "") +
             f"start in {self.start_line}, end at {self.end_line}\n"
             f"\"returns\":\t{self.returns}\n"
             f"\"body\":\n{self.body}\n"
@@ -180,6 +187,8 @@ class FunctHolder(SectionHolder):
             f"\"returns\":\t{self.returns}\n" +
             ((f"\"docstring\":\t{self.docstring}\n")
              if self.docstring else "") +
+            ((f"\"decorators\":\t{', '.join(self.decorators)}\n")
+             if self.decorators else "") +
             f"start={self.start_line}, end={self.end_line}\n"
             f"\"body\":\n{self.body}\n"
             f"{self.name}"
@@ -560,11 +569,15 @@ class Chunk(MinimalSource):  # Equivalent to MinimalSource
 
         # "vector": self.content_vector
 
+    def hash(self) -> int:
+        return hash((self.id, self.path, self.type, self.parent,
+                     self.start_char, self.end_char, self.content))
+
 
 class ChunkScorePair(BaseModel):
     id: str = Field(min_length=1)
     chunk: Chunk
-    score: float = Field(ge=0)
+    score: float = Field(ge=0, default=0)
 
     def __str__(self) -> str:
 
@@ -581,6 +594,9 @@ class ChunkScorePair(BaseModel):
 
     def to_simple_dict(self) -> dict[str, str | int]:
         return self.chunk.to_simple_dict()
+
+    def hash(self) -> int:
+        return hash(self.chunk)
 
 
 class UnansweredQuestion(BaseModel):

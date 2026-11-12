@@ -75,14 +75,18 @@ class Ingestor():
     def get_raw_chunks(self, path: Path) -> list[Chunk]:
 
         chunk_list: list[ChunkRaw] = []
-        file_str, line_char_dict = self.get_line_char_dict(path)
+        try:
+            file_str, line_char_dict = self.get_line_char_dict(path)
+        except UnicodeDecodeError as e:
+            print(f"Error reading {path}: {e}")
+            return []
         file_holder: FileHolder
 
-        if str(path).lower().endswith(".py"):
+        if path.suffix.lower() == ".py":
             file_holder = self.parse_py(path, file_str)
             chunk_list = self.flatten_py(
                 file_holder, line_char_dict)
-        elif str(path).lower().endswith(".md"):
+        elif path.suffix.lower() == ".md":
             file_holder = self.parse_md(path, file_str)
             if (file_holder.introduction and
                     file_holder.introduction.content.strip()):
@@ -126,10 +130,12 @@ class Ingestor():
             start_char = 0
             for section in file_holder.sections:
 
+                end_char = (start_char + len(section) - 1)
+
                 if not section.strip():
+                    start_char = end_char + 1
                     continue
 
-                end_char = (start_char + len(section) - 1)
                 # print(
                 #     f"id=other.{file_holder.path.stem}.section.{counter},\n"
                 #     f"path={file_holder.path},\n"
@@ -157,7 +163,56 @@ class Ingestor():
     def parse_py(self, path: Path, file_str: str) -> PyHolder:
 
         out_file = PyHolder(path)
-        parsed = ast.parse(file_str)
+        try:
+            parsed = ast.parse(file_str)
+        except SyntaxError as e:
+            print(f"Error parsing {path}: {e}")
+            return out_file
+
+        def parse_funct(item: ast.FunctionDef | ast.AsyncFunctionDef
+                        ) -> FunctHolder:
+
+            args = item.args.posonlyargs + item.args.args
+            defaults: list[ast.expr | None] = (
+                [None] * (len(args) - len(item.args.defaults))
+                + item.args.defaults
+            )
+            kw_args = item.args.kwonlyargs
+            kw_defaults = item.args.kw_defaults
+
+            funct = FunctHolder(
+                path, item.name, item.lineno,
+                item.end_lineno
+                if item.end_lineno
+                else item.lineno,
+                [
+                    arg.arg + (": " + ast.unparse(arg.annotation)
+                               if arg.annotation else "") + (
+                        " = " + ast.unparse(default)
+                        if default is not None
+                        else ""
+                    )
+                    for arg, default
+                    in zip(args, defaults)
+                ], str(ast.unparse(item.returns))
+                if item.returns else "Undefined",
+                str(ast.get_source_segment(file_str, item)),
+                ast.get_docstring(item)
+            )
+            if item.args.vararg:
+                funct.args.append("*" + item.args.vararg.arg)
+            for kw_arg, kw_default in zip(kw_args, kw_defaults):
+                funct.args.append(
+                    kw_arg.arg + (ast.unparse(kw_arg.annotation)
+                                  if kw_arg.annotation else "") +
+                    (" = " + ast.unparse(kw_default)
+                     if kw_default is not None else "")
+                )
+            if item.args.kwarg:
+                funct.args.append("**" + item.args.kwarg.arg)
+
+            return funct
+
         misc_holder: MiscHolder | None = None
         # print(ast.dump(parsed, indent=4), end="\n\n\n")
         for item in parsed.body:
@@ -186,11 +241,11 @@ class Ingestor():
                     misc_holder = None
 
                 for file_import in item.names:
-                    out_file.imports.append(
-                        (((item.level * ".") + item.module + ".")
-                         if item.module else "") + file_import.name
-                        + ((" as " + file_import.asname)
-                           if file_import.asname else ""))
+                    out_file.imports.append((((
+                        "." * item.level) + (item.module + ".")
+                        if item.module else "") if item.module else "")
+                        + file_import.name + ((" as " + file_import.asname)
+                                              if file_import.asname else ""))
                 if out_file.imports_start == -1:
                     out_file.imports_start = item.lineno
                 out_file.imports_end = (item.end_lineno if item.end_lineno
@@ -207,38 +262,7 @@ class Ingestor():
                     out_file.misc.append(misc_holder)
                     misc_holder = None
 
-                args = item.args.posonlyargs + item.args.args
-                defaults: list[ast.expr | None] = (
-                    [None] * (len(args) - len(item.args.defaults))
-                    + item.args.defaults
-                )
-                kw_args = item.args.kwonlyargs
-                kw_defaults = item.args.kw_defaults
-
-                funct = FunctHolder(
-                    path, item.name, item.lineno,
-                    item.end_lineno
-                    if item.end_lineno
-                    else item.lineno,
-                    [
-                        arg.arg + (
-                            " = " + ast.unparse(default)
-                            if default is not None
-                            else ""
-                        )
-                        for arg, default
-                        in zip(args + kw_args, defaults + kw_defaults)
-                    ], str(ast.unparse(item.returns))
-                    if item.returns else "Undefined",
-                    str(ast.get_source_segment(file_str, item)),
-                    ast.get_docstring(item)
-                )
-                if item.args.vararg:
-                    funct.args.append("*" + item.args.vararg.arg)
-                if item.args.kwarg:
-                    funct.args.append("**" + item.args.kwarg.arg)
-
-                out_file.functs.append(funct)
+                out_file.functs.append(parse_funct(item))
 
             elif isinstance(item, ast.ClassDef):
                 if misc_holder:
@@ -263,41 +287,12 @@ class Ingestor():
                         #     print(arg.arg, const.value)
                         # print(list(zip(class_item.args.args,
                         #            class_item.args.defaults)))
-                        args = class_item.args.args
-                        defaults = (
-                            [None] * (len(args) -
-                                      len(class_item.args.defaults))
-                            + class_item.args.defaults
-                        )
 
-                        class_object.methods.append(
-                            FunctHolder(
-                                path, class_item.name, class_item.lineno,
-                                class_item.end_lineno
-                                if class_item.end_lineno
-                                else class_item.lineno,
-                                [
-                                    arg.arg + (
-                                        " = " + ast.unparse(default)
-                                        if default is not None
-                                        else ""
-                                    )
-                                    for arg, default
-                                    in zip(args, defaults)
-                                ],
-                                str(ast.unparse(class_item.returns))
-                                if class_item.returns else "Undefined",
-                                str(ast.get_source_segment(file_str,
-                                                           class_item)),
-                                ast.get_docstring(class_item)
-                            )
-                        )
-                        if class_item.args.vararg:
-                            class_object.methods[-1].args.append(
-                                "*" + class_item.args.vararg.arg)
-                        if class_item.args.kwarg:
-                            class_object.methods[-1].args.append(
-                                "**" + class_item.args.kwarg.arg)
+                        class_object.methods.append(parse_funct(class_item))
+                        class_object.methods[-1].decorators = [
+                            ast.unparse(decorator)
+                            for decorator in class_item.decorator_list
+                        ]
 
                     elif isinstance(class_item, ast.AnnAssign):
                         class_object.var_annotations.append(
@@ -305,14 +300,14 @@ class Ingestor():
                             ast.unparse(class_item.annotation) +
                             ((" = " + ast.unparse(
                                 class_item.value))
-                                if class_item.value else "")
+                                if class_item.value is not None else "")
                         )
                     elif isinstance(class_item, ast.Assign):
-                        class_object.var_annotations.append(
-                            ast.unparse(class_item.targets[0]) +
-                            " = " + ast.unparse(class_item.value)
-                            if class_item.value else ""
-                        )
+                        for target in class_item.targets:
+                            class_object.var_annotations.append(
+                                ast.unparse(target) + " = " +
+                                ast.unparse(class_item.value)
+                            )
                 out_file.classes.append(class_object)
 
             else:
@@ -361,7 +356,7 @@ class Ingestor():
 
         waiting_heading: bool = False
         stack: list[MDSections] = []
-        tag: str = "0"
+        lvl: int = 0
 
         # print()
         for token in md_parsed:
@@ -370,29 +365,23 @@ class Ingestor():
             # print()
             if token.type == "heading_open":
                 waiting_heading = True
-                tag = token.tag
+                lvl = int(token.tag[-1])
                 continue
             if (token.type in ["paragraph_open"] or
                     token.map is None):
                 continue
 
             if waiting_heading:
-                if len(token.map) == 2:
+                if len(token.map) == 1 or len(token.map) == 2:
                     section = MDSections(
                         path, token.content,
-                        token.map[0]+1, token.map[1],
-                        int(tag[1])
-                    )
-                elif len(token.map) == 1:
-                    section = MDSections(
-                        path, token.content,
-                        token.map[0]+1, token.map[0]+1,
-                        int(tag[0])
+                        token.map[0]+1, token.map[-1]+1,
+                        lvl
                     )
                 else:
                     section = MDSections(
                         path, token.content,
-                        -1, -1, int(tag)
+                        -1, -1, lvl
                     )
                 while stack and stack[-1].level >= section.level:
                     stack.pop()
@@ -415,7 +404,7 @@ class Ingestor():
 
             else:
                 # Text before the first heading
-                out_file.introduction.content += token.content
+                out_file.introduction.content += token.content + "\n"
                 if len(token.map) == 2:
                     out_file.introduction.end_line = token.map[1]
                 elif len(token.map) == 1:
@@ -438,6 +427,7 @@ class Ingestor():
 
         return out_file
 
+    """
     # def flatten_file_holders(self) -> list[Chunk]:
 
     #     flattened_chunks: list[ChunkRaw] = []
@@ -543,6 +533,7 @@ class Ingestor():
     #                 counter += 1
     #     print()
     #     return self.split_chunks(flattened_chunks)
+    """
 
     def flatten_py(self, py_holder: PyHolder,
                    line_char_dict: dict[int, int]
@@ -599,8 +590,9 @@ class Ingestor():
                     parent=", ".join(cls.inherits),
                     start_char=line_char_dict[cls.start_line],
                     end_char=line_char_dict[cls.end_line + 1] - 1,
-                    content=(("docstring: " + cls.docstring + "\n" +
-                              ("\n".join(cls.var_annotations))))
+                    content=((("docstring: " + cls.docstring + "\n")
+                             if cls.docstring else "") +
+                             ("\n".join(cls.var_annotations)))
                 )
             )
 
@@ -621,7 +613,9 @@ class Ingestor():
                     parent=cls.name,
                     start_char=line_char_dict[method.start_line],
                     end_char=line_char_dict[method.end_line + 1] - 1,
-                    content=method.body
+                    content=(
+                        ("decorators: " + ", ".join(method.decorators) + "\n")
+                        if method.decorators else "") + method.body
                 )
                 for method in cls.methods
             ]
@@ -629,7 +623,8 @@ class Ingestor():
         return flattened_chunks
 
     def flatten_md(self, md_holder: list[MDSections],
-                   line_char_dict: dict[int, int]
+                   line_char_dict: dict[int, int],
+                   parent: str | None = None
                    ) -> list[ChunkRaw]:
 
         flattened_chunks: list[ChunkRaw] = []
@@ -645,8 +640,8 @@ class Ingestor():
             #       f"content={section.content}"
             #       )
             if section.children:
-                section.content += ("\n\nChildren Sections: " + " ".join(
-                    [child.name for child in section.children]))
+                flattened_chunks += self.flatten_md(
+                    section.children, line_char_dict, section.name)
             if not section.content.strip():
                 continue
             flattened_chunks.append(
@@ -655,31 +650,31 @@ class Ingestor():
                         section.name.replace(' ', '_')}",
                     path=section.path,
                     type=ChunkType.SECTION,
-                    parent=None,
+                    parent=parent,
                     start_char=line_char_dict[section.start_line],
                     end_char=line_char_dict[section.end_line + 1] - 1,
-                    content=section.content.strip()
-                )
-            )
-            if section.children:
-                flattened_chunks += self.flatten_md(section.children,
-                                                    line_char_dict)
+                    content=(
+                        section.content + (
+                            "\n\nChildren Sections: " + " ".join(
+                                child.name for child in section.children))
+                    ).strip()))
 
         return flattened_chunks
 
     def get_line_char_dict(self, file_path: Path
                            ) -> tuple[str, dict[int, int]]:
         line_char_dict: dict[int, int] = {}
-        file_str = ""
         char_count = 0
         with file_path.open("r", encoding="utf-8") as f:
-            for line_number, line in enumerate(f):
-                file_str += line
+            file_str = f.read()
+            for line_number, line in (enumerate(
+                    file_str.splitlines(keepends=True))):
                 line_char_dict[line_number+1] = char_count
                 char_count += len(line)
 
-            line_char_dict[len(line_char_dict)+1] = char_count + 1
-            line_char_dict[len(line_char_dict)+1] = char_count + 1
+            dict_len = len(line_char_dict)
+            line_char_dict[dict_len+1] = char_count + 1
+            line_char_dict[dict_len+2] = char_count + 1
         return (file_str, line_char_dict)
 
     def split_chunks(self, chunks: list[ChunkRaw]) -> list[Chunk]:
@@ -694,21 +689,26 @@ class Ingestor():
         # print(f"max_context_length = {self.arg_inputs.max_context_length}")
 
         for chunk in chunks:
-            chuck_header = chunk.to_vector(self._tokenizer, "h")
-            # print("---", self._tokenizer.decode(chuck_header),
+            chunk_header = chunk.to_vector(self._tokenizer, "h")
+            # print("---", self._tokenizer.decode(chunk_header),
             #       "---", sep="\n")
             chunk_vector = chunk.to_vector(self._tokenizer, "c")
             # print()
             # print("---", self._tokenizer.decode(chunk_vector),
             #       "---", sep="\n")
             # input()
-            chunk_header_len = len(chuck_header)
+            chunk_header_len = len(chunk_header)
             vector_len = len(chunk_vector)
             whole_vector_len = chunk_header_len + vector_len
-            i = 1
+            i = 0
             if (whole_vector_len > self.arg_inputs.max_context_length):
                 max_content_size = (self.arg_inputs.max_context_length
                                     - overlap - chunk_header_len)
+                if max_content_size <= overlap:
+                    raise ValueError(
+                        f"Chunk {chunk.id} is too long to split with "
+                        f"overlap {overlap} and max_context_length "
+                        f"{self.arg_inputs.max_context_length}")
 
                 # if chunk.path != last_path:
                 #     line_char_dict = self.get_line_char_dict(chunk.path)
@@ -724,7 +724,7 @@ class Ingestor():
                     end = min(start + max_content_size, vector_len)
                     split = chunk_vector[start:end]
                     split_decode = self._tokenizer.decode(split)
-                    end_char = chunk.start_char + len(split_decode)
+                    end_char = start_char + len(split_decode)
                     # print(f"sub-chunk {i}: ", start, "-", end, sep="")
                     i += 1
                     new_chunk = Chunk(
@@ -735,14 +735,13 @@ class Ingestor():
                         start_char=start_char,
                         end_char=end_char,
                         content=split_decode,
-                        content_vector=(chuck_header + split)
+                        content_vector=(chunk_header + split)
                     )
                     split_chunks.append(new_chunk)
                     start = end - overlap
                     overlap_str = self._tokenizer.decode(
                         chunk_vector[start:end])
                     start_char = end_char - len(overlap_str)
-                    start = end - overlap
             else:
                 # print(f"(({chunk_header_len} + {vector_len})) - "
                 #       f"Not Splitting")
@@ -754,7 +753,7 @@ class Ingestor():
                     start_char=chunk.start_char,
                     end_char=chunk.end_char,
                     content=self._tokenizer.decode(chunk_vector),
-                    content_vector=(chuck_header + chunk_vector)
+                    content_vector=(chunk_header + chunk_vector)
                 ))
 
             for sub_chunk in split_chunks[-i:]:
@@ -772,9 +771,9 @@ class Ingestor():
         for chunk in chunks:
             nb_splits = 1
          -   input("\n\n")
-            chuck_header = chunk.to_vector(self._tokenizer, "h")
+            chunk_header = chunk.to_vector(self._tokenizer, "h")
             chunk_vector = self._tokenizer.encode(chunk.content)
-            chunk_header_len = len(chuck_header)
+            chunk_header_len = len(chunk_header)
             vector_len = len(chunk_vector)
             whole_vector_len = chunk_header_len + vector_len
             if (whole_vector_len > self.arg_inputs.max_context_length):
@@ -809,7 +808,7 @@ class Ingestor():
                         parent=chunk.parent,
                         start_char=chunk.start_char,
                         end_char=chunk.end_char,
-                        content_vector=(chuck_header +
+                        content_vector=(chunk_header +
                                         chunk_vector[start:end])
                     )
                     split_chunks.append(new_chunk)

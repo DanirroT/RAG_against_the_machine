@@ -126,9 +126,14 @@ def val_args() -> InputHolder:
 
 def get_from_json_file(file_path: str | Path,
                        encoding: str | None = None) -> Any:
+    if isinstance(file_path, str):
+        file_path = Path(file_path)
+
+    if file_path.suffix != ".json":
+        raise ValueError(f"File '{file_path}' is not a JSON file.")
 
     try:
-        with open(file_path, "r", encoding=encoding) as file_obj:
+        with file_path.open("r", encoding=encoding) as file_obj:
             output = json.load(file_obj)
     except FileNotFoundError:
         print(f"File '{file_path}' not found. "

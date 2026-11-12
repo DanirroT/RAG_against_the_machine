@@ -1,11 +1,10 @@
 from pathlib import Path
 from src import (create_file, create_dir, InputHolder,
-                 Ingestor, StrSearcher,
-                 FileSearcher, StrAnswer, FileAnswer
+                 Ingestor, Evaluator,
+                 StrSearcher, FileSearcher, StrAnswer, FileAnswer
                  #  ChunkType, Chunk, ChunkRaw, ChunkScorePair
                  #  DefFunctException, Small_LLM_ModelBaseProtocol
                  )
-from .placeholders import (Evaluator)
 
 """
 class RAGCodeBaseLLM():
@@ -169,7 +168,8 @@ def str_search(arg_inputs: InputHolder,
 
     output_dir_path = create_file(output_file_str, force_create)
 
-    StrSearcher(input_dir_path, output_dir_path, arg_inputs)
+    StrSearcher(input_dir_path, output_dir_path,
+                arg_inputs.k, arg_inputs.question)
 
 
 def file_search(arg_inputs: InputHolder,

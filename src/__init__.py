@@ -10,11 +10,11 @@ from .holder_classes import (InputHolder, DefFunctException,
                              StudentSearchResults, MinimalSource,
                              StudentSearchResultsAndAnswer)
 from .input import (val_args, get_from_json_file,
-                    ft_repr, error_processing, create_dir, create_file)
+                    error_processing, create_dir, create_file)
 from .ingestor_class import Ingestor
 from .search_classes import StrSearcher, FileSearcher
 from .answer_classes import StrAnswer, FileAnswer
-# from .evaluator_class import Evaluator
+from .evaluator_class import Evaluator
 from .RAG_code_base_LLM import rag_code_base_llm
 # from src.validation_error_handling import error_processing
 print('\a', end="")
@@ -22,12 +22,13 @@ print("All Imports done\n")
 
 __all__: list[str] = [
     "rag_code_base_llm", "Small_LLM_ModelBaseProtocol",
-    "val_args", "get_from_json_file", "ft_repr", "error_processing",
+    "val_args", "get_from_json_file", "error_processing",
     "create_file", "create_dir",
     "InputHolder", "FileHolder", "PyHolder", "MDHolder", "MDSections",
     "OtherHolder", "FunctHolder", "ClassHolder", "MiscHolder",
     "DefFunctException", "Chunk", "ChunkRaw", "ChunkScorePair", "ChunkType",
-    "Ingestor", "StrSearcher", "FileSearcher", "StrAnswer", "FileAnswer",
+    "Ingestor", "StrSearcher", "FileSearcher",
+    "StrAnswer", "FileAnswer", "Evaluator",
     "UnansweredQuestion", "AnsweredQuestion", "MinimalSource",
     "RagDataset", "MinimalSearchResults", "MinimalAnswer",
     "StudentSearchResults", "StudentSearchResultsAndAnswer"
