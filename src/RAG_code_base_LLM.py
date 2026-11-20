@@ -191,6 +191,9 @@ def str_answer(arg_inputs: InputHolder,
                input_dir_str: str, output_file_str: str,
                force_create: bool = False) -> None:
 
+    arg_inputs.student_search_results_path = ("data/output/search_results/"
+                                              "dataset_docs_public.json")
+
     input_dir_path = Path(input_dir_str)
     if not input_dir_path.exists():
         raise ValueError(f"Path '{input_dir_str}' does not exist")
@@ -199,7 +202,7 @@ def str_answer(arg_inputs: InputHolder,
 
     output_dir_path = create_file(output_file_str, force_create)
 
-    StrAnswer(input_dir_path, output_dir_path, arg_inputs)
+    StrAnswer(input_dir_path, output_dir_path, arg_inputs, arg_inputs.question)
 
 
 def file_answer(arg_inputs: InputHolder,
@@ -254,7 +257,7 @@ def evaluate(arg_inputs: InputHolder,
 
 
 def rag_code_base_llm(arg_inputs: InputHolder,
-                      force_create: bool = True) -> None:
+                      force_create: bool = False) -> None:
 
     if not isinstance(arg_inputs, InputHolder):  # pyright: ignore
         raise ValueError("No Arguments were passed to the Class")

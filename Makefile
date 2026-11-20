@@ -6,7 +6,7 @@
 #    By: dmota-ri <dmota-ri@student.42lisboa.com    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/04/10 16:50:27 by dmota-ri          #+#    #+#              #
-#    Updated: 2026/10/25 21:06:33 by dmota-ri         ###   ########.fr        #
+#    Updated: 2026/11/20 09:50:24 by dmota-ri         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -47,7 +47,9 @@ answer_dataset:
 evaluate:
 	@$(UV_RUN) $(SRC) evaluate
 
-ARGS = answer_dataset
+QUESTION = "what are the Imports for inputs?"
+
+ARGS = answer \"$(QUESTION)\"
 NOW = $(shell date +%m-%d_%H:%M)
 
 logs:
@@ -56,28 +58,22 @@ logs:
 record: logs
 
 	@touch logs/$(NOW).log
+# 	echo "$(UV_RUN) $(SRC) $(ARGS) 2>&1 | tee \"logs/$(NOW).log\""
 	@$(UV_RUN) $(SRC) $(ARGS) 2>&1 | tee "logs/$(NOW).log"
 	@echo "\n\nOutput_file:\n\n"
-
-# record:
-# 	@$(UV_RUN) $(SRC) $(filter-out $@,$(MAKECMDGOALS)) | tee Historic/$(NOW).log
-# 	@echo "\n\nOutput_file:\n\n" >> Historic/$(NOW).log
-# 	@cat data/output/function_calls.json >> Historic/$(NOW).log
-
-QUESTION = "what are the Imports for inputs?"
 
 run_full:
 	@echo "\nRunning all modes:\n"
 # 	@echo "\nIndexing:"
 # 	@$(UV_RUN) $(SRC) index
-	@echo "\nSearching:"
+# 	@echo "\nSearching:"
 # 	@$(UV_RUN) $(SRC) search $(QUESTION)
-	@$(UV_RUN) $(SRC) search_dataset
-#	@echo "\nAnswering:"
-#	@$(UV_RUN) $(SRC) answer
-#	#	@$(UV_RUN) $(SRC) answer_dataset
-#	#	@echo "\nEvaluating:"
-#	#	@$(UV_RUN) $(SRC) evaluate
+# 	@$(UV_RUN) $(SRC) search_dataset
+	@echo "\nAnswering:"
+	@$(UV_RUN) $(SRC) answer $(QUESTION)
+# 	@$(UV_RUN) $(SRC) answer_dataset
+# 	@echo "\nEvaluating:"
+# 	@$(UV_RUN) $(SRC) evaluate
 
 
 #  2>&1

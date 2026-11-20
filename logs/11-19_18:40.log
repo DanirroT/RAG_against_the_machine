@@ -1,0 +1,473 @@
+All Imports done
+
+
+Loading Ingested Database from: data/processed
+100%|██████████████████████████████████████████████████████████| 3002/3002 [00:02<00:00, 1400.99it/s]
+File 'data/output/search_results/dataset_docs_public.json' not found. Please create the file and try again.
+
+Gathering Chunks for: what are the Imports for inputs?
+
+
+Activating LLM. This may take a Moment.
+Loading weights: 100%|█████████████████████████████████████████████| 311/311 [00:07<00:00, 41.69it/s]
+
+Generating answer for question:  what are the Imports for inputs?
+Instructions:
+
+You are a question-answering assistant. Answer the user's question using only the provided context.
+Relevant context to answer:
+id: prompt_embeds.section.Prompt_Embedding_Inputs
+path: ../vllm-0.10.1/docs/features/prompt_embeds.md
+parent: None
+start_char: 0 end_char: 93
+content:
+This page teaches you how to pass prompt embedding inputs to vLLM.
+
+
+Children Sections: What are prompt embeddings? Offline Inference Online Serving
+
+id: custom_inputs.function.different_patch_input_cases_internvl
+path: ../vllm-0.10.1/tests/models/multimodal/generation/vlm_utils/custom_inputs.py
+parent: None
+start_char: 3141 end_char: 4052
+content:
+def different_patch_input_cases_internvl():
+    images = [asset.pil_image.resize((896, 896)) for asset in IMAGE_ASSETS]
+    formatter = lambda img_prompt: f"User\n{img_prompt}\nAssistant\n"  # noqa: E501
+    single_img_prompts = [
+        "<image>\nWhat's the content in the center of the image?",
+        "<image>\nWhat is the season?",
+    ]
+    multi_img_prompts = [
+        "Image-1: <image>\nImage-2: <image>\nDescribe the two images in detail.\n",  # noqa: E501
+    ]
+    formatted_sprompts = [formatter(prompt) for prompt in single_img_prompts]
+    formatted_mprompts = [formatter(prompt) for prompt in multi_img_prompts]
+
+    wrapped_sf = ImageSizeWrapper(type=SizeType.SIZE_FACTOR, data=[0.5, 1.0])
+    return [
+        build_single_image_inputs(images, formatted_sprompts, wrapped_sf),
+        build_multi_image_inputs([images], formatted_mprompts, wrapped_sf),
+    ]
+
+id: preprocess.class.InputPreprocessor.method._build_enc_dec_llm_inputs
+path: ../vllm-0.10.1/vllm/inputs/preprocess.py
+parent: InputPreprocessor
+start_char: 20377 end_char: 22236
+content:
+def _build_enc_dec_llm_inputs(
+        self,
+        encoder_inputs: SingletonInputs,
+        decoder_inputs: Optional[SingletonInputs],
+    ) -> EncoderDecoderInputs:
+        if (encoder_inputs["type"] == "embeds"
+                or decoder_inputs and decoder_inputs["type"] == "embeds"):
+            raise ValueError("Embedding inputs are not supported for encoder-"
+                             "decoder models")
+
+        # Needed for mypy
+        encoder_inputs = cast(Union[TokenInputs, MultiModalInputs],
+                              encoder_inputs)
+        decoder_inputs = cast(Optional[Union[TokenInputs, MultiModalInputs]],
+                              decoder_inputs)
+
+        if decoder_inputs is None:
+            if self.model_config.hf_config.model_type == "whisper":
+                # For Whisper models, the text prompt should go to the decoder.
+                # If no explicit encoder/decoder inputs, then copy the prompt
+                # from the encoder to the decoder. The encoder tokens are later
+                # overridden by the audio features.
+                dec_token_ids = encoder_inputs["prompt_token_ids"].copy()
+            else:
+                dec_token_ids = self._prepare_decoder_input_ids_for_generation(
+                    None)
+            decoder_inputs = token_inputs(dec_token_ids)
+        else:
+            if "multi_modal_data" in decoder_inputs:
+                raise ValueError("Multi-modal decoder inputs of encoder-"
+                                 "decoder models are not supported yet")
+
+            dec_token_ids = self._prepare_decoder_input_ids_for_generation(
+                decoder_inputs["prompt_token_ids"])
+            decoder_inputs["prompt_token_ids"] = dec_token_ids
+
+        return EncoderDecoderInputs(
+            encoder=encoder_inputs,
+            decoder=decoder_inputs,
+        )
+
+id: other.pyproject.section.11
+path: ../vllm-0.10.1/pyproject.toml
+parent: None
+start_char: 2637 end_char: 2759
+content:
+[tool.mypy]
+plugins = ['pydantic.mypy']
+ignore_missing_imports = true
+check_untyped_defs = true
+follow_imports = "silent"
+
+
+
+id: processor.class.Processor.method._validate_model_inputs
+path: ../vllm-0.10.1/vllm/v1/engine/processor.py
+parent: Processor
+start_char: 15138 end_char: 15745
+content:
+def _validate_model_inputs(self,
+                               inputs: ProcessorInputs,
+                               lora_request: Optional[LoRARequest] = None):
+        encoder_inputs, decoder_inputs = split_enc_dec_inputs(inputs)
+
+        if encoder_inputs is not None:
+            self._validate_model_input(encoder_inputs,
+                                       lora_request,
+                                       prompt_type="encoder")
+
+        self._validate_model_input(decoder_inputs,
+                                   lora_request,
+                                   prompt_type="decoder")
+
+id: llm_engine.class.LLMEngine.method._validate_model_inputs
+path: ../vllm-0.10.1/vllm/engine/llm_engine.py
+parent: LLMEngine
+start_char: 76077 end_char: 76646
+content:
+def _validate_model_inputs(self, inputs: ProcessorInputs,
+                               lora_request: Optional[LoRARequest]):
+        encoder_inputs, decoder_inputs = split_enc_dec_inputs(inputs)
+
+        if encoder_inputs is not None:
+            self._validate_model_input(encoder_inputs,
+                                       lora_request,
+                                       prompt_type="encoder")
+
+        self._validate_model_input(decoder_inputs,
+                                   lora_request,
+                                   prompt_type="decoder")
+
+id: check_init_lazy_imports.function._fail
+path: ../vllm-0.10.1/tools/check_init_lazy_imports.py
+parent: None
+start_char: 935 end_char: 1196
+content:
+def _fail(violations: Iterable[tuple[int, str]]) -> None:
+    print("ERROR: Disallowed eager imports in vllm/__init__.py:\n",
+          file=sys.stderr)
+    for lineno, msg in violations:
+        print(f"  Line {lineno}: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+id: check_pickle_imports.function.main
+path: ../vllm-0.10.1/tools/check_pickle_imports.py
+parent: None
+start_char: 3201 end_char: 4187
+content:
+def main():
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    spec = load_gitignore(repo_root)
+    bad_files = []
+    for dirpath, _, filenames in os.walk(repo_root):
+        for filename in filenames:
+            if not is_python_file(filename):
+                continue
+            abs_path = os.path.join(dirpath, filename)
+            rel_path = os.path.relpath(abs_path, repo_root)
+            # Skip ignored files
+            if spec.match_file(rel_path):
+                continue
+            if scan_file(abs_path) and rel_path not in ALLOWED_FILES:
+                bad_files.append(rel_path)
+    if bad_files:
+        print("\nERROR: The following files import 'pickle' or 'cloudpickle' "
+              "but are not in the allowed list:")
+        for f in bad_files:
+            print(f"  {f}")
+        print("\nIf this is intentional, update the allowed list in "
+              "tools/check_pickle_imports.py.")
+        sys.exit(1)
+    sys.exit(0)
+
+id: test_serial_utils.imports
+path: ../vllm-0.10.1/tests/v1/test_serial_utils.py
+parent: None
+start_char: 107 end_char: 616
+content:
+collections.UserDict
+dataclasses.dataclass
+typing.Optional
+msgspec
+numpy as np
+pytest
+torch
+vllm.multimodal.inputs.MultiModalBatchedField
+vllm.multimodal.inputs.MultiModalFieldElem
+vllm.multimodal.inputs.MultiModalFlatField
+vllm.multimodal.inputs.MultiModalKwargs
+vllm.multimodal.inputs.MultiModalKwargsItem
+vllm.multimodal.inputs.MultiModalSharedField
+vllm.multimodal.inputs.NestedTensors
+vllm.v1.serial_utils.MsgpackDecoder
+vllm.v1.serial_utils.MsgpackEncoder
+
+id: neuron_multimodal.function.get_VLLM_mllama_model_inputs
+path: ../vllm-0.10.1/examples/offline_inference/neuron_multimodal.py
+parent: None
+start_char: 1028 end_char: 1795
+content:
+def get_VLLM_mllama_model_inputs(prompt, single_image, sampling_params):
+    # Prepare all inputs for mllama generation, including:
+    # 1. put text prompt into instruct chat template
+    # 2. compose single text and single image prompt into Vllm's prompt class
+    # 3. prepare sampling parameters
+    input_image = single_image
+    has_image = torch.tensor([1])
+    if isinstance(single_image, torch.Tensor) and single_image.numel() == 0:
+        has_image = torch.tensor([0])
+
+    instruct_prompt = add_instruct(prompt, has_image)
+    inputs = TextPrompt(prompt=instruct_prompt)
+
+    if input_image is not None:
+        inputs["multi_modal_data"] = {"image": input_image}
+
+    sampling_params = SamplingParams(**sampling_params)
+    return inputs, sampling_params
+
+Extra instruction:
+- Write the answer as plain, natural-language prose.
+- Do not use square brackets, lists, or placeholders.- When asked for multiple items, name the actual items separated by commas, using 'and' before the final item.- Never describe what the answer should contain, provide the actual answer.- The answer should be short and concise. Do not repeat or rephrase the question.
+- Terminate your answer with a '.\n'.
+
+According to the context above, Answer the following question:
+what are the Imports for inputs?
+
+Final Answer:
+
+
+Instructions Length: 2141
+
+
+Current Answer:
+' The'
+
+Logit n1:    576 -> ' The'      val: 19.14212417602539
+Logit n2:     16 -> '1' val: 17.363136291503906
+Logit n3:   1124 -> ' \\'       val: 17.109163284301758
+Logit n4:    279 -> ' the'      val: 16.345970153808594
+Logit n5:   1159 -> ' import'   val: 16.265865325927734
+
+
+Current Answer:
+' The imports'
+
+Logit n1:  15202 -> ' imports'  val: 22.49903678894043
+Logit n2:  66098 -> ' Imports'  val: 19.787328720092773
+Logit n3:  11127 -> ' inputs'   val: 17.355566024780273
+Logit n4:  24928 -> ' imported' val: 17.043869018554688
+Logit n5:   1159 -> ' import'   val: 16.637733459472656
+
+
+Current Answer:
+' The imports for'
+
+Logit n1:    369 -> ' for'      val: 24.327892303466797
+Logit n2:   1483 -> ' used'     val: 21.733003616333008
+Logit n3:    525 -> ' are'      val: 21.0448055267334
+Logit n4:   2567 -> ' required' val: 18.787548065185547
+Logit n5:   2924 -> ' include'  val: 18.762310028076172
+
+
+Current Answer:
+' The imports for inputs'
+
+Logit n1:  11127 -> ' inputs'   val: 24.710683822631836
+Logit n2:    279 -> ' the'      val: 21.6944580078125
+Logit n3:   1946 -> ' input'    val: 19.436601638793945
+Logit n4:  46281 -> ' Inputs'   val: 16.01807975769043
+Logit n5:  33999 -> '(inputs'   val: 15.183134078979492
+
+
+Current Answer:
+' The imports for inputs are'
+
+Logit n1:    525 -> ' are'      val: 24.2698974609375
+Logit n2:   2924 -> ' include'  val: 22.071752548217773
+Logit n3:    304 -> ' in'       val: 21.1978702545166
+Logit n4:   1483 -> ' used'     val: 16.3333683013916
+Logit n5:    374 -> ' is'       val: 16.14747428894043
+
+
+Current Answer:
+' The imports for inputs are collections'
+
+Logit n1:  15302 -> ' collections'      val: 18.26072883605957
+Logit n2:     25 -> ':' val: 17.964641571044922
+Logit n3:    348 -> ' v'        val: 16.687591552734375
+Logit n4:   1565 -> ' `'        val: 16.390304565429688
+Logit n5:    279 -> ' the'      val: 15.52669620513916
+
+
+Current Answer:
+' The imports for inputs are collections,'
+
+Logit n1:     11 -> ',' val: 21.80914878845215
+Logit n2:   7344 -> '.User'     val: 21.217323303222656
+Logit n3:   3324 -> '.user'     val: 17.996280670166016
+Logit n4:    323 -> ' and'      val: 16.86274528503418
+Logit n5:     13 -> '.' val: 16.379112243652344
+
+
+Current Answer:
+' The imports for inputs are collections, data'
+
+Logit n1:    821 -> ' data'     val: 24.221200942993164
+Logit n2:  19496 -> ' typing'   val: 20.500185012817383
+Logit n3:  15302 -> ' collections'      val: 18.74949836730957
+Logit n4:   3750 -> ' msg'      val: 18.605953216552734
+Logit n5:   8591 -> ' numpy'    val: 18.411151885986328
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses'
+
+Logit n1:   8855 -> 'classes'   val: 32.105812072753906
+Logit n2:   1040 -> 'class'     val: 26.54216766357422
+Logit n3:  46094 -> 'structures'        val: 21.39514923095703
+Logit n4:   6846 -> ' classes'  val: 19.902809143066406
+Logit n5:  16833 -> '_classes'  val: 18.4281063079834
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses,'
+
+Logit n1:     11 -> ',' val: 26.109506607055664
+Logit n2:   2196 -> '.data'     val: 21.790393829345703
+Logit n3:    323 -> ' and'      val: 16.984704971313477
+Logit n4:  26634 -> ',data'     val: 15.349635124206543
+Logit n5:    345 -> ',\n'       val: 14.597493171691895
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing'
+
+Logit n1:  19496 -> ' typing'   val: 25.198562622070312
+Logit n2:   3750 -> ' msg'      val: 22.201766967773438
+Logit n3:    323 -> ' and'      val: 18.409366607666016
+Logit n4:   8591 -> ' numpy'    val: 17.614049911499023
+Logit n5:  56466 -> ' functools'        val: 17.560964584350586
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional'
+
+Logit n1:  36364 -> '.Optional' val: 22.805253982543945
+Logit n2:     11 -> ',' val: 21.60778045654297
+Logit n3:  89291 -> '(Optional' val: 16.1225643157959
+Logit n4:  90313 -> '.optional' val: 15.759946823120117
+Logit n5:  12256 -> ' Optional' val: 15.493412017822266
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional,'
+
+Logit n1:     11 -> ',' val: 25.484033584594727
+Logit n2:    323 -> ' and'      val: 16.177114486694336
+Logit n3:    345 -> ',\n'       val: 15.109031677246094
+Logit n4:    198 -> '\n'        val: 13.668938636779785
+Logit n5:   1507 -> '(),'       val: 12.951094627380371
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msg'
+
+Logit n1:   3750 -> ' msg'      val: 21.9529972076416
+Logit n2:   8591 -> ' numpy'    val: 20.210472106933594
+Logit n3:    323 -> ' and'      val: 19.653905868530273
+Logit n4:   2595 -> ' np'       val: 16.630859375
+Logit n5:  22186 -> ' pickle'   val: 15.05616569519043
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec'
+
+Logit n1:   9535 -> 'spec'      val: 32.88553237915039
+Logit n2:   4748 -> 'pack'      val: 24.498746871948242
+Logit n3:    992 -> 'pec'       val: 19.501554489135742
+Logit n4:   3548 -> 'src'       val: 18.657989501953125
+Logit n5:   2154 -> 'sp'        val: 18.651939392089844
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec,'
+
+Logit n1:     11 -> ',' val: 25.020339965820312
+Logit n2:    323 -> ' and'      val: 17.709854125976562
+Logit n3:   8591 -> ' numpy'    val: 16.87148094177246
+Logit n4:    345 -> ',\n'       val: 15.142549514770508
+Logit n5:     13 -> '.' val: 14.703507423400879
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy'
+
+Logit n1:   8591 -> ' numpy'    val: 23.16118049621582
+Logit n2:    323 -> ' and'      val: 18.884313583374023
+Logit n3:   2595 -> ' np'       val: 17.59575843811035
+Logit n4:  22186 -> ' pickle'   val: 17.5483341217041
+Logit n5:  18617 -> ' pandas'   val: 14.36543083190918
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy,'
+
+Logit n1:     11 -> ',' val: 22.950410842895508
+Logit n2:    438 -> ' as'       val: 21.84010887145996
+Logit n3:    323 -> ' and'      val: 15.692323684692383
+Logit n4:   5357 -> '.as'       val: 14.381013870239258
+Logit n5:    345 -> ',\n'       val: 13.3134765625
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy, and'
+
+Logit n1:    323 -> ' and'      val: 19.772672653198242
+Logit n2:  22186 -> ' pickle'   val: 19.152076721191406
+Logit n3:   7834 -> ' torch'    val: 18.99898910522461
+Logit n4:  27764 -> ' pytest'   val: 18.98973846435547
+Logit n5:  18617 -> ' pandas'   val: 16.16796112060547
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy, and cloud'
+
+Logit n1:   9437 -> ' cloud'    val: 19.10533905029297
+Logit n2:  22186 -> ' pickle'   val: 18.389205932617188
+Logit n3:   7834 -> ' torch'    val: 16.690500259399414
+Logit n4:  27764 -> ' pytest'   val: 16.58568572998047
+Logit n5:    279 -> ' the'      val: 15.991181373596191
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy, and cloudpickle'
+
+Logit n1:  85905 -> 'pickle'    val: 32.790245056152344
+Logit n2:  73661 -> '_pickle'   val: 22.338268280029297
+Logit n3:  22186 -> ' pickle'   val: 19.304712295532227
+Logit n4:  29245 -> 'pick'      val: 18.932552337646484
+Logit n5:  81338 -> '.pickle'   val: 17.736791610717773
+
+
+Current Answer:
+' The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy, and cloudpickle.\n'
+
+Logit n1:    624 -> '.\n'       val: 20.604074478149414
+Logit n2:     13 -> '.' val: 20.511642456054688
+Logit n3:    382 -> '.\n\n'     val: 18.826271057128906
+Logit n4:   7110 -> '.\\'       val: 18.675506591796875
+Logit n5:     11 -> ',' val: 17.7745304107666
+
+The Answer to 'what are the Imports for inputs?' is:
+The imports for inputs are collections, dataclasses, typing.Optional, msgspec, numpy, and cloudpickle.
+
+Answer Provided! Check in data/answer/answer.json

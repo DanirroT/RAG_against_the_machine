@@ -569,7 +569,7 @@ class Chunk(MinimalSource):  # Equivalent to MinimalSource
 
         # "vector": self.content_vector
 
-    def hash(self) -> int:
+    def __hash__(self) -> int:
         return hash((self.id, self.path, self.type, self.parent,
                      self.start_char, self.end_char, self.content))
 
@@ -595,7 +595,7 @@ class ChunkScorePair(BaseModel):
     def to_simple_dict(self) -> dict[str, str | int]:
         return self.chunk.to_simple_dict()
 
-    def hash(self) -> int:
+    def __hash__(self) -> int:
         return hash(self.chunk)
 
 

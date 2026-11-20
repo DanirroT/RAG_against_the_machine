@@ -1,0 +1,62 @@
+{
+    "search_results": [
+        {
+            "question_id": "2ffd4d26-4770-45c2-bcbf-027f305a4157",
+            "question": "\"what are the Imports for inputs?\"",
+            "retrieved_sources": [
+                {
+                    "file_path": "../vllm-0.10.1/tools/check_init_lazy_imports.py",
+                    "first_character_index": 935,
+                    "last_character_index": 1196
+                },
+                {
+                    "file_path": "../vllm-0.10.1/tools/check_pickle_imports.py",
+                    "first_character_index": 3201,
+                    "last_character_index": 4187
+                },
+                {
+                    "file_path": "../vllm-0.10.1/pyproject.toml",
+                    "first_character_index": 2637,
+                    "last_character_index": 2759
+                },
+                {
+                    "file_path": "../vllm-0.10.1/examples/online_serving/openai_cross_encoder_score.py",
+                    "first_character_index": 774,
+                    "last_character_index": 2182
+                },
+                {
+                    "file_path": "../vllm-0.10.1/tests/models/test_registry.py",
+                    "first_character_index": 1047,
+                    "last_character_index": 1837
+                },
+                {
+                    "file_path": "../vllm-0.10.1/tests/lora/test_transformers_model.py",
+                    "first_character_index": 1667,
+                    "last_character_index": 2715
+                },
+                {
+                    "file_path": "../vllm-0.10.1/tests/entrypoints/test_chat_utils.py",
+                    "first_character_index": 10590,
+                    "last_character_index": 11596
+                },
+                {
+                    "file_path": "../vllm-0.10.1/benchmarks/benchmark_dataset.py",
+                    "first_character_index": 16911,
+                    "last_character_index": 20005
+                },
+                {
+                    "file_path": "../vllm-0.10.1/vllm/benchmarks/datasets.py",
+                    "first_character_index": 29348,
+                    "last_character_index": 32524
+                },
+                {
+                    "file_path": "../vllm-0.10.1/CMakeLists.txt",
+                    "first_character_index": 2571,
+                    "last_character_index": 2810
+                }
+            ],
+            "answer": "1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a period at the end."
+        }
+    ],
+    "k": 10
+}

@@ -1,0 +1,205 @@
+All Imports done
+
+
+Loading Ingested Database from: data/processed
+
+  0%|          | 0/3002 [00:00<?, ?it/s]
+  1%|          | 24/3002 [00:00<00:12, 237.11it/s]
+  2%|▏         | 63/3002 [00:00<00:09, 293.98it/s]
+  4%|▎         | 107/3002 [00:00<00:08, 356.44it/s]
+  5%|▍         | 143/3002 [00:00<00:08, 335.40it/s]
+  6%|▌         | 177/3002 [00:00<00:09, 309.41it/s]
+  8%|▊         | 228/3002 [00:00<00:07, 355.23it/s]
+ 10%|█         | 309/3002 [00:00<00:05, 486.31it/s]
+ 14%|█▍        | 418/3002 [00:00<00:03, 662.98it/s]
+ 16%|█▌        | 487/3002 [00:01<00:05, 447.67it/s]
+ 18%|█▊        | 543/3002 [00:01<00:08, 301.89it/s]
+ 20%|█▉        | 586/3002 [00:02<00:13, 183.51it/s]
+ 21%|██        | 619/3002 [00:02<00:14, 160.11it/s]
+ 21%|██▏       | 645/3002 [00:02<00:17, 135.30it/s]
+ 22%|██▏       | 666/3002 [00:02<00:18, 129.16it/s]
+ 23%|██▎       | 684/3002 [00:03<00:19, 119.57it/s]
+ 24%|██▍       | 717/3002 [00:03<00:15, 147.00it/s]
+ 25%|██▍       | 737/3002 [00:03<00:30, 74.27it/s]
+ 26%|██▌       | 784/3002 [00:04<00:19, 114.33it/s]
+ 29%|██▉       | 873/3002 [00:04<00:10, 210.82it/s]
+ 31%|███       | 927/3002 [00:04<00:08, 245.81it/s]
+ 32%|███▏      | 968/3002 [00:04<00:08, 231.03it/s]
+ 33%|███▎      | 1003/3002 [00:04<00:08, 240.71it/s]
+ 35%|███▍      | 1036/3002 [00:04<00:09, 207.89it/s]
+ 35%|███▌      | 1064/3002 [00:05<00:10, 186.21it/s]
+ 36%|███▌      | 1088/3002 [00:05<00:09, 194.96it/s]
+ 37%|███▋      | 1112/3002 [00:05<00:10, 188.23it/s]
+ 38%|███▊      | 1138/3002 [00:05<00:09, 201.73it/s]
+ 39%|███▊      | 1163/3002 [00:05<00:08, 207.85it/s]
+ 40%|███▉      | 1186/3002 [00:05<00:09, 183.85it/s]
+ 40%|████      | 1213/3002 [00:05<00:09, 180.13it/s]
+ 41%|████      | 1233/3002 [00:06<00:10, 164.63it/s]
+ 42%|████▏     | 1252/3002 [00:06<00:10, 162.93it/s]
+ 42%|████▏     | 1272/3002 [00:06<00:10, 158.15it/s]
+ 43%|████▎     | 1289/3002 [00:06<00:11, 153.51it/s]
+ 44%|████▎     | 1306/3002 [00:06<00:11, 152.71it/s]
+ 44%|████▍     | 1326/3002 [00:06<00:10, 157.11it/s]
+ 45%|████▍     | 1342/3002 [00:06<00:14, 117.53it/s]
+ 45%|████▌     | 1356/3002 [00:07<00:18, 88.50it/s]
+ 46%|████▌     | 1367/3002 [00:07<00:19, 83.86it/s]
+ 46%|████▌     | 1377/3002 [00:07<00:20, 80.23it/s]
+ 46%|████▌     | 1386/3002 [00:07<00:20, 77.53it/s]
+ 47%|████▋     | 1401/3002 [00:07<00:17, 89.91it/s]
+ 47%|████▋     | 1411/3002 [00:07<00:18, 88.29it/s]
+ 47%|████▋     | 1423/3002 [00:07<00:16, 93.91it/s]
+ 48%|████▊     | 1443/3002 [00:08<00:13, 114.52it/s]
+ 48%|████▊     | 1455/3002 [00:08<00:14, 110.15it/s]
+ 49%|████▉     | 1467/3002 [00:08<00:26, 58.56it/s]
+ 49%|████▉     | 1476/3002 [00:08<00:24, 62.69it/s]
+ 50%|████▉     | 1492/3002 [00:08<00:19, 78.88it/s]
+ 51%|█████     | 1519/3002 [00:08<00:12, 114.95it/s]
+ 51%|█████     | 1534/3002 [00:09<00:13, 108.56it/s]
+ 52%|█████▏    | 1559/3002 [00:09<00:10, 139.47it/s]
+ 52%|█████▏    | 1576/3002 [00:09<00:10, 132.26it/s]
+ 53%|█████▎    | 1596/3002 [00:09<00:09, 145.53it/s]
+ 54%|█████▍    | 1616/3002 [00:09<00:08, 157.08it/s]
+ 55%|█████▍    | 1638/3002 [00:09<00:08, 166.33it/s]
+ 55%|█████▌    | 1666/3002 [00:09<00:06, 191.33it/s]
+ 56%|█████▌    | 1686/3002 [00:09<00:07, 178.50it/s]
+ 58%|█████▊    | 1732/3002 [00:10<00:05, 248.80it/s]
+ 60%|█████▉    | 1797/3002 [00:10<00:03, 336.75it/s]
+ 61%|██████    | 1832/3002 [00:10<00:07, 148.38it/s]
+ 62%|██████▏   | 1858/3002 [00:10<00:08, 139.47it/s]
+ 63%|██████▎   | 1880/3002 [00:11<00:07, 150.91it/s]
+ 63%|██████▎   | 1906/3002 [00:11<00:06, 168.69it/s]
+ 64%|██████▍   | 1931/3002 [00:11<00:05, 181.01it/s]
+ 66%|██████▌   | 1968/3002 [00:11<00:04, 221.88it/s]
+ 67%|██████▋   | 2024/3002 [00:11<00:03, 297.71it/s]
+ 69%|██████▉   | 2078/3002 [00:11<00:02, 353.93it/s]
+ 83%|████████▎ | 2505/3002 [00:11<00:00, 1366.62it/s]
+ 89%|████████▊ | 2659/3002 [00:12<00:00, 767.76it/s]
+ 93%|█████████▎| 2778/3002 [00:12<00:00, 689.48it/s]
+ 96%|█████████▌| 2877/3002 [00:12<00:00, 582.01it/s]
+ 99%|█████████▊| 2958/3002 [00:13<00:00, 342.35it/s]
+100%|██████████| 3002/3002 [00:13<00:00, 226.10it/s]
+File 'data/output/search_results/dataset_docs_public.json' not found. Please create the file and try again.
+
+Gathering Chunks for: "what are the Imports for inputs?"
+
+
+Activating LLM. This may take a Moment.
+
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/311 [00:17<1:30:27, 17.51s/it]
+Loading weights:   1%|          | 2/311 [00:18<41:35,  8.08s/it]
+Loading weights:  20%|█▉        | 61/311 [00:20<00:45,  5.50it/s]
+Loading weights:  22%|██▏       | 68/311 [00:20<00:39,  6.22it/s]
+Loading weights:  23%|██▎       | 71/311 [00:21<00:38,  6.22it/s]
+Loading weights:  23%|██▎       | 73/311 [00:21<00:37,  6.38it/s]
+Loading weights:  24%|██▍       | 75/311 [00:21<00:38,  6.08it/s]
+Loading weights:  27%|██▋       | 83/311 [00:24<00:51,  4.45it/s]
+Loading weights:  30%|██▉       | 93/311 [00:26<00:44,  4.91it/s]
+Loading weights:  32%|███▏      | 98/311 [00:26<00:39,  5.35it/s]
+Loading weights:  34%|███▍      | 105/311 [00:30<01:02,  3.28it/s]
+Loading weights:  37%|███▋      | 115/311 [00:31<00:40,  4.89it/s]
+Loading weights:  38%|███▊      | 117/311 [00:31<00:39,  4.93it/s]
+Loading weights:  39%|███▉      | 122/311 [00:32<00:36,  5.14it/s]
+Loading weights:  40%|████      | 125/311 [00:32<00:32,  5.77it/s]
+Loading weights:  41%|████      | 126/311 [00:33<00:34,  5.34it/s]
+Loading weights:  41%|████      | 127/311 [00:35<01:17,  2.37it/s]
+Loading weights:  44%|████▍     | 137/311 [00:37<00:53,  3.28it/s]
+Loading weights:  46%|████▌     | 142/311 [00:39<00:52,  3.21it/s]
+Loading weights:  46%|████▋     | 144/311 [00:40<00:56,  2.94it/s]
+Loading weights:  47%|████▋     | 147/311 [00:40<00:44,  3.68it/s]
+Loading weights:  48%|████▊     | 149/311 [00:41<00:46,  3.50it/s]
+Loading weights:  50%|████▉     | 155/311 [00:42<00:35,  4.43it/s]
+Loading weights:  51%|█████▏    | 160/311 [00:42<00:25,  5.94it/s]
+Loading weights:  52%|█████▏    | 163/311 [00:42<00:20,  7.06it/s]
+Loading weights:  53%|█████▎    | 165/311 [00:43<00:33,  4.30it/s]
+Loading weights:  54%|█████▍    | 169/311 [00:44<00:26,  5.32it/s]
+Loading weights:  56%|█████▌    | 174/311 [00:44<00:20,  6.73it/s]
+Loading weights:  57%|█████▋    | 176/311 [00:45<00:19,  6.90it/s]
+Loading weights:  57%|█████▋    | 178/311 [00:46<00:37,  3.56it/s]
+Loading weights:  58%|█████▊    | 180/311 [00:47<00:37,  3.51it/s]
+Loading weights:  59%|█████▊    | 182/311 [00:48<00:39,  3.23it/s]
+Loading weights:  60%|██████    | 188/311 [00:49<00:31,  3.90it/s]
+Loading weights:  63%|██████▎   | 197/311 [00:51<00:31,  3.56it/s]
+Loading weights:  65%|██████▍   | 202/311 [00:53<00:33,  3.25it/s]
+Loading weights:  68%|██████▊   | 210/311 [00:53<00:19,  5.23it/s]
+Loading weights:  68%|██████▊   | 212/311 [00:54<00:19,  5.11it/s]
+Loading weights:  69%|██████▉   | 214/311 [00:57<00:35,  2.77it/s]
+Loading weights:  70%|███████   | 219/311 [01:00<00:42,  2.15it/s]
+Loading weights:  71%|███████   | 221/311 [01:04<01:08,  1.32it/s]
+Loading weights:  72%|███████▏  | 225/311 [01:09<01:15,  1.14it/s]
+Loading weights:  73%|███████▎  | 226/311 [01:09<01:08,  1.24it/s]
+Loading weights:  79%|███████▉  | 246/311 [01:10<00:15,  4.33it/s]
+Loading weights:  80%|████████  | 250/311 [01:10<00:12,  5.01it/s]
+Loading weights:  82%|████████▏ | 255/311 [01:11<00:10,  5.33it/s]
+Loading weights:  83%|████████▎ | 258/311 [01:11<00:08,  5.94it/s]
+Loading weights:  86%|████████▌ | 268/311 [01:11<00:04, 10.20it/s]
+Loading weights:  87%|████████▋ | 272/311 [01:12<00:04,  7.93it/s]
+Loading weights:  89%|████████▊ | 276/311 [01:13<00:05,  6.46it/s]
+Loading weights:  90%|█████████ | 280/311 [01:13<00:04,  7.36it/s]
+Loading weights:  91%|█████████ | 282/311 [01:14<00:04,  7.11it/s]
+Loading weights:  92%|█████████▏| 285/311 [01:14<00:03,  7.77it/s]
+Loading weights:  93%|█████████▎| 288/311 [01:14<00:02,  8.63it/s]
+Loading weights:  93%|█████████▎| 290/311 [01:14<00:02,  7.93it/s]
+Loading weights:  94%|█████████▍| 292/311 [01:15<00:02,  6.93it/s]
+Loading weights:  96%|█████████▌| 298/311 [01:16<00:02,  6.47it/s]
+Loading weights:  96%|█████████▋| 300/311 [01:16<00:01,  7.06it/s]
+Loading weights:  97%|█████████▋| 303/311 [01:17<00:01,  6.52it/s]
+Loading weights:  99%|█████████▊| 307/311 [01:17<00:00,  6.43it/s]
+Loading weights:  99%|█████████▉| 309/311 [01:17<00:00,  7.39it/s]
+Loading weights: 100%|██████████| 311/311 [01:17<00:00,  4.00it/s]
+
+Generating answer for question:  "what are the Imports for inputs?"
+
+'1'
+'1)'
+'1) pickle'
+'1) pickle,'
+'1) pickle, '
+'1) pickle, 2'
+'1) pickle, 2)'
+'1) pickle, 2) cloud'
+'1) pickle, 2) cloudpickle'
+'1) pickle, 2) cloudpickle,'
+'1) pickle, 2) cloudpickle, '
+'1) pickle, 2) cloudpickle, 3'
+'1) pickle, 2) cloudpickle, 3)'
+'1) pickle, 2) cloudpickle, 3) and'
+'1) pickle, 2) cloudpickle, 3) and '
+'1) pickle, 2) cloudpickle, 3) and 4'
+'1) pickle, 2) cloudpickle, 3) and 4)'
+'1) pickle, 2) cloudpickle, 3) and 4) list'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\n'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language,'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown,'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas,'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a period'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a period at'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a period at the'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a period at the end'
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without markdown, and separated by commas, with a period at the end.\n'
+The Answer to '"what are the Imports for inputs?"' is:
+1) pickle, 2) cloudpickle, 3) and 4) list\n.\n
+The answer should be in natural language, without markdown, and separated by commas, with a period at the end.
+
+Answer Provided! Check in data/answer/answer.json
+
+
+'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without m'1) pickle, 2) cloudpickle, 3) and 4) list\\n.\\n\nThe answer should be in natural language, without mThe Answer to '"what are the Imports for inputs?"' is: end.\n'

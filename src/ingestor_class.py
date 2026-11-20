@@ -582,6 +582,18 @@ class Ingestor():
             # print(("docstring: " + cls.docstring + "\n" +
             #       ("\n".join(cls.var_annotations))))
 
+            # print(f"id={py_holder.path.stem}.class.{cls.name},\n"
+            #       f"path={py_holder.path},\n"
+            #       f"type={ChunkType.CLASS},\n"
+            #       f"parent={', '.join(cls.inherits)},\n"
+            #       f"start_char={line_char_dict[cls.start_line]},\n"
+            #       f"end_char={line_char_dict[cls.end_line + 1] - 1},\n"
+            #       f"content={((('docstring: ' + cls.docstring + '\n')
+            #                  if cls.docstring else '') +
+            #                  ('\n'.join(cls.var_annotations)) +
+            #                  ('\nMethods:\n' + '\n'.join(m.name for m
+            #                                              in cls.methods)))}")
+
             flattened_chunks.append(
                 ChunkRaw(
                     id=f"{py_holder.path.stem}.class.{cls.name}",
@@ -592,7 +604,9 @@ class Ingestor():
                     end_char=line_char_dict[cls.end_line + 1] - 1,
                     content=((("docstring: " + cls.docstring + "\n")
                              if cls.docstring else "") +
-                             ("\n".join(cls.var_annotations)))
+                             ("\n".join(cls.var_annotations)) +
+                             ('\nMethods:\n' + '\n'.join(m.name for m
+                                                         in cls.methods)))
                 )
             )
 
@@ -655,7 +669,7 @@ class Ingestor():
                     end_char=line_char_dict[section.end_line + 1] - 1,
                     content=(
                         section.content + (
-                            "\n\nChildren Sections: " + " ".join(
+                            "\n\nChildren Sections:\n" + "\n ".join(
                                 child.name for child in section.children))
                     ).strip()))
 

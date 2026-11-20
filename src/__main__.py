@@ -36,7 +36,7 @@ def main() -> None:
         # print(f"Using Preset:\n\n{arg_inputs}")
 
     try:
-        rag_code_base_llm(arg_inputs, False)
+        rag_code_base_llm(arg_inputs, True)
         # RAGCodeBaseLLM(arg_inputs)
 
     except ValueError as e:

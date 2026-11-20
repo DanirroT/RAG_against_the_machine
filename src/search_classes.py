@@ -1,9 +1,9 @@
 from __future__ import annotations
 from pathlib import Path
 # import json
-from typing import Any, cast
-from src import (InputHolder, ChunkScorePair, Chunk,
-                 get_from_json_file,
+from typing import cast
+from src import (InputHolder, ChunkScorePair,
+                 get_from_json_file, load_ingest_files,
                  UnansweredQuestion, MinimalSearchResults,
                  StudentSearchResults)
 from math import log, e, sqrt
@@ -21,9 +21,6 @@ class StrSearcher():
     k: int
     question: str | None
 
-    vocab_text_int: dict[str, int]
-    vocab_int_text: dict[int, str]
-
     to_print: bool
 
     def __init__(self, ingest_database_path: Path, output_file_path: Path,
@@ -39,7 +36,7 @@ class StrSearcher():
         if database:
             self.database = database
         else:
-            self.database = self._load_ingest_files(ingest_database_path)
+            self.database = load_ingest_files(ingest_database_path)
 
         database_len = len(self.database)
         self.k_database = []
@@ -47,71 +44,19 @@ class StrSearcher():
             print("No database found. Please run the 'index' mode first.")
             return
 
-        self.gen_k_database(database_len, question, to_print)
+        if question is not None:
+            self.gen_k_database(database_len, question, to_print)
 
-        # print(f"\nTop {self.k} results for query: "
-        #       f"'{question}'\n")
-        # print("\n".join(f"Chunk ID: {chunk.chunk.id}, Score: {chunk.score}"
-        #                 for chunk in self.k_database))
+            # print(f"\nTop {self.k} results for query: "
+            #       f"'{question}'\n")
+            # print("\n".join(f"Chunk ID: {chunk.chunk.id},"
+            #                 f" Score: {chunk.score}"
+            #                 for chunk in self.k_database))
 
-        if to_print:
-            self.print()
+            if to_print:
+                self.print(question)
 
-    def _load_ingest_files(self, ingest_database_path: Path
-                           ) -> list[ChunkScorePair]:
-
-        database_ingest_out: list[ChunkScorePair] = []
-
-        files: list[Path] | tqdm[Path] = list(ingest_database_path.rglob("*"))
-
-        print("\nLoading Ingested Database from:", ingest_database_path)
-        if len(files) > 50:
-            files = tqdm(files)
-
-        for path in files:
-            # print()
-            # print(path)
-            if path.is_dir():
-                # print("skip", flush=True)
-                continue
-            elif path.is_file():
-                if path.suffix.lower() != ".json":
-                    # print("skip", flush=True)
-                    continue
-                new_file: list[dict[str, Any]] = (
-                    get_from_json_file(path))
-                add_chunks: list[ChunkScorePair] = []
-                for chunk in new_file:
-                    # print()
-                    # print(chunk)
-                    # print()
-                    chunk_id: str = chunk["id"]
-                    chunk_path: str = chunk["path"]
-                    chunk_type: str = chunk["type"]
-                    parent: str = chunk["parent"]
-                    start_char: int = chunk["start_char"]
-                    end_char: int = chunk["end_char"]
-                    content: str = chunk["content"]
-                    vector: list[int] = chunk["vector"]
-                    add_chunks.append(ChunkScorePair(id=chunk_id, chunk=Chunk(
-                        id=chunk_id, path=chunk_path, type=chunk_type,
-                        parent=parent, start_char=start_char,
-                        end_char=end_char, content=content,
-                        content_vector=vector)))
-                    # print()
-                    # print(add_chunks[-1])
-                    # print()
-            else:
-                continue
-
-            database_ingest_out += add_chunks
-
-        print()
-
-        return database_ingest_out
-
-    def gen_k_database(self, database_len: int,
-                       question: str | None = None,
+    def gen_k_database(self, database_len: int, question: str,
                        to_print: bool = True) -> list[ChunkScorePair]:
 
         for chunk in self.database:
@@ -119,10 +64,6 @@ class StrSearcher():
 
         if not question:
             raise ValueError("no question has been passed to gen_k_database.")
-
-        if question is None:  # pyright: ignore
-            raise ValueError("no question has been "
-                             "passed by arg_inputs.")
 
         # print()
         # print(question)
@@ -318,18 +259,17 @@ class FileSearcher():
 
     searcher: StrSearcher
 
-    vocab_text_int: dict[str, int]
-    vocab_int_text: dict[int, str]
     all_questions: list[UnansweredQuestion]
 
     def __init__(self, ingest_database_path: Path, output_file_path: Path,
-                 arg_inputs: InputHolder) -> None:
+                 arg_inputs: InputHolder,
+                 to_print: bool = True) -> None:
 
         # self.arg_inputs = arg_inputs
         self.k = arg_inputs.k
 
         self.output_file_path = output_file_path
-        self.database = self._load_ingest_files(ingest_database_path)
+        self.database = load_ingest_files(ingest_database_path)
 
         database_len = len(self.database)
 
@@ -373,7 +313,8 @@ class FileSearcher():
 
         print()
 
-        self.print()
+        if to_print:
+            self.print()
 
     def get_questions_list(self) -> None:
 
@@ -383,77 +324,6 @@ class FileSearcher():
 
         self.all_questions = [UnansweredQuestion(**question_dict)
                               for question_dict in questions_dict_list]
-
-    def _load_ingest_files(self, ingest_database_path: Path
-                           ) -> list[ChunkScorePair]:
-
-        database_ingest_out: list[ChunkScorePair] = []
-
-        files: list[Path] | tqdm[Path] = list(ingest_database_path.rglob("*"))
-
-        print(f"\nLoading Ingested Database from: {ingest_database_path}")
-        if len(files) > 50:
-            files = tqdm(files)
-
-        for path in files:
-            # print()
-            # print(path)
-            if path.is_dir():
-                # print("skip", flush=True)
-                continue
-            elif path.is_file():
-                if path.suffix.lower() != ".jpeg":
-                    # print("skip", flush=True)
-                    continue
-                new_file: list[dict[str, Any]] = (
-                    get_from_json_file(path))
-                add_chunks: list[ChunkScorePair] = []
-                for chunk in new_file:
-                    # print()
-                    # print(chunk)
-                    # print()
-                    id: str = chunk["id"]
-                    chunk_path: str = chunk["path"]
-                    type: str = chunk["type"]
-                    parent: str = chunk["parent"]
-                    start_char: int = chunk["start_char"]
-                    end_char: int = chunk["end_char"]
-                    content: str = chunk["content"]
-                    vector: list[int] = chunk["vector"]
-                    add_chunks.append(ChunkScorePair(id=id, chunk=Chunk(
-                        id=id, path=chunk_path, type=type, parent=parent,
-                        start_char=start_char, end_char=end_char,
-                        content=content, content_vector=vector), score=0))
-                    # print()
-                    # print(add_chunks[-1])
-                    # print()
-            else:
-                continue
-
-            database_ingest_out += add_chunks
-
-        return database_ingest_out
-
-    def complex_split(self, text: str) -> dict[str, set[str]]:
-
-        split_text: dict[str, set[str]] = {}
-
-        for w in text.lower().split():
-            split_text[w] = {w}
-            if "." in w and "_" in w:
-                split_text[w].update(w.replace(".", "_").split("_"))
-                split_text[w].update(w.replace("_", ".").split("."))
-            if "_" in w:
-                split_text[w].update(w.split("_"))
-            if "." in w:
-                split_text[w].update(w.split("."))
-            split_text[w].difference_update(
-                {"", "the", "a", "an", "of", "to", "in", "on", "for"})
-
-            if not split_text[w]:
-                del split_text[w]
-
-        return split_text
 
     def print(self) -> None:
 

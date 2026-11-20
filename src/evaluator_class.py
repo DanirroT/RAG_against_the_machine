@@ -1,15 +1,24 @@
 from __future__ import annotations
 from pathlib import Path
-# import json
-from typing import Any, cast
-from src import (InputHolder, ChunkScorePair, Chunk,
+from typing import cast
+from src import (InputHolder, ChunkScorePair,
                  get_from_json_file,
-                 UnansweredQuestion, AnsweredQuestion, MinimalSource,
-                 MinimalAnswer, StudentSearchResults,
-                 StudentSearchResultsAndAnswer, FileAnswer,
-                 MinimalSearchResults)
+                 AnsweredQuestion, MinimalSource,
+                 MinimalAnswer, FileAnswer)
 from tqdm import tqdm
-import json
+
+
+class SourceEvaluations():
+    matches: set[MinimalSource]
+    missing: set[MinimalSource]
+    extra: set[MinimalSource]
+
+    def __init__(self, matches: set[MinimalSource] | None = None,
+                 missing: set[MinimalSource] | None = None,
+                 extra: set[MinimalSource] | None = None) -> None:
+        self.matches = matches if matches is not None else set()
+        self.missing = missing if missing is not None else set()
+        self.extra = extra if extra is not None else set()
 
 
 class Evaluator():
@@ -33,7 +42,7 @@ class Evaluator():
 
         self.output_dir_path = output_dir_path
 
-        # self.database = self._load_ingest_files(ingest_database_path)
+        # self.database = load_ingest_files(ingest_database_path)
 
         # database_len = len(self.database)
         # if not database_len:
@@ -49,63 +58,47 @@ class Evaluator():
         answerer = FileAnswer(ingest_database_path, code_questions_file,
                               arg_inputs, to_print=False)
 
-        answers = answerer.answers_obj.search_results
+        model_answers = answerer.answers_obj.search_results
 
-        sources = True
-        for student_result, answer in zip(
-                self.all_student_search_results, answers):
-            if set(answer.retrieved_sources).issubset(
-                    student_result.sources):
-                sorces = True
+        from src.llm_sdk import Small_LLM_Model
 
-    # def _load_ingest_files(self, ingest_database_path: Path
-    #                        ) -> list[ChunkScorePair]:
+        sources: list[SourceEvaluations] = []
+        llm = cast(Small_LLM_Model, answerer.answerer._llm)  # pyright: ignore
+        answers: list[str] = []
+        for student_result, answer in tqdm(zip(
+                self.all_student_search_results, model_answers)):
+            student_sources = set(student_result.sources)
+            retrieved_sources = set(answer.retrieved_sources)
+            sources.append(SourceEvaluations(
+                student_sources.intersection(retrieved_sources),
+                student_sources.difference(retrieved_sources),
+                retrieved_sources.difference(student_sources)))
 
-    #     database_ingest_out: list[ChunkScorePair] = []
+            print("yes", llm.encode("yes"), llm.encode("Yes"),
+                  "no", llm.encode("no"), llm.encode("No"),
+                  "incomplete", llm.encode("incomplete"),
+                  llm.encode("Incomplete"))
+            question_token = llm.encode(
+                "I need tou to tell me if the following two phrases are the "
+                "same. Answer 'Yes', 'No' or 'Incomplete'. "
+                "They are both answers to the same question:"
+                f"\n1) '{student_result.question}'"
+                f"\n2) '{answer.question}'")
 
-    #     files: list[Path] | tqdm[Path] = list(ingest_database_path.rglob("*"))
+            question_logits = llm.get_logits_from_input_ids(question_token)
 
-    #     print("\nLoading Ingested Database from:", ingest_database_path)
-    #     if len(files) > 500:
-    #         files = tqdm(files)
+            yes = max(question_logits[4], question_logits[6])
+            no = max(question_logits[5], question_logits[7])
+            incomplete = max(question_logits[8], question_logits[9])
 
-    #     for path in files:
-    #         # print()
-    #         # print(path)
-    #         if path.is_dir():
-    #             # print("skip", flush=True)
-    #             continue
-    #         elif path.is_file():
-    #             new_file: list[dict[str, Any]] = (
-    #                 get_from_json_file(path))
-    #             add_chunks: list[ChunkScorePair] = []
-    #             for chunk in new_file:
-    #                 # print()
-    #                 # print(chunk)
-    #                 # print()
-    #                 id: str = chunk["id"]
-    #                 chunk_path: str = chunk["path"]
-    #                 type: str = chunk["type"]
-    #                 parent: str = chunk["parent"]
-    #                 start_char: int = chunk["start_char"]
-    #                 end_char: int = chunk["end_char"]
-    #                 content: str = chunk["content"]
-    #                 vector: list[int] = chunk["vector"]
-    #                 add_chunks.append(ChunkScorePair(id=id, chunk=Chunk(
-    #                     id=id, path=chunk_path, type=type, parent=parent,
-    #                     start_char=start_char, end_char=end_char,
-    #                     content=content, content_vector=vector), score=0))
-    #                 # print()
-    #                 # print(add_chunks[-1])
-    #                 # print()
-    #         else:
-    #             continue
+            if yes is max(yes, no, incomplete):
+                answers.append("Yes")
+            if no is max(yes, no, incomplete):
+                answers.append("No")
+            if incomplete is max(yes, no, incomplete):
+                answers.append("Incomplete")
 
-    #         database_ingest_out += add_chunks
-
-    #     print()
-
-    #     return database_ingest_out
+        self.print(model_answers, sources, answers)
 
     def get_student_search_results(
             self, student_search_results_path: Path = Path(
@@ -156,3 +149,44 @@ class Evaluator():
                     for p, sc, ec in zip(paths, start_chars, end_chars)],
                 answer="answer"
             ))
+
+    def print(self, model_answers: list[MinimalAnswer],
+              sources: list[SourceEvaluations],
+              answers: list[str]) -> None:
+
+        to_print = "Evaluation Results:\n"
+
+        for i, m in enumerate(model_answers):
+            to_print += (f"Question {i}: {m.question} - Match: {answers[i]}, "
+                         "Sources: "
+                         + ("Perfect Match" if (all(
+                             s in sources[i].matches
+                             for s in m.retrieved_sources) and
+                             len(m.retrieved_sources) ==
+                             len(sources[i].matches)) else "")
+                         + (f"{len(sources[i].extra)} Extra Sources"
+                            if any(s in sources[i].extra
+                                   for s in m.retrieved_sources) else "")
+                         + (f"{len(sources[i].missing)} Missing Sources"
+                            if any(s in sources[i].missing
+                                   for s in m.retrieved_sources) else "")
+                         + "\n\n")
+
+        print(to_print)
+
+        with open(self.output_dir_path / "evaluation_results.txt", "w") as f:
+            f.write(to_print)
+
+        # to_print = "Matches:\n"
+        # for m in sources.matches:
+        #     to_print += f"\t{m.path} [{m.start_char}, {m.end_char}]"
+        # to_print += "Extra:"
+        # for e in sources.extra:
+        #     to_print += f"\t{e.path} [{e.start_char}, {e.end_char}]"
+        # to_print += "Missing:"
+        # for m in sources.missing:
+        #     to_print += f"\t{m.path} [{m.start_char}, {m.end_char}]"
+
+        # to_print += "Answers:"
+        # for a in answers:
+        #     to_print += f"  {a}"

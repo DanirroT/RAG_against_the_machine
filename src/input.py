@@ -5,7 +5,9 @@ from pathlib import Path
 from shutil import rmtree
 from argparse import ArgumentParser
 from typing import cast
-from src import InputHolder
+
+from tqdm import tqdm
+from src import InputHolder, Chunk, ChunkScorePair
 import sys
 
 
@@ -52,6 +54,57 @@ def val_args() -> InputHolder:
     # print()
 
     return InputHolder(**arg_inputs)  # pyright: ignore
+
+
+def load_ingest_files(ingest_database_path: Path
+                      ) -> list[ChunkScorePair]:
+
+    database_ingest_out: list[ChunkScorePair] = []
+
+    files: list[Path] | tqdm[Path] = list(ingest_database_path.rglob("*"))
+
+    print(f"\nLoading Ingested Database from: {ingest_database_path}")
+    if len(files) > 50:
+        files = tqdm(files)
+
+    for path in files:
+        # print()
+        # print(path)
+        if path.is_dir():
+            # print("skip", flush=True)
+            continue
+        elif path.is_file():
+            if path.suffix.lower() != ".json":
+                # print("skip", flush=True)
+                continue
+            new_file: list[dict[str, Any]] = (
+                get_from_json_file(path))
+            add_chunks: list[ChunkScorePair] = []
+            for chunk in new_file:
+                # print()
+                # print(chunk)
+                # print()
+                id: str = chunk["id"]
+                chunk_path: str = chunk["path"]
+                type: str = chunk["type"]
+                parent: str = chunk["parent"]
+                start_char: int = chunk["start_char"]
+                end_char: int = chunk["end_char"]
+                content: str = chunk["content"]
+                vector: list[int] = chunk["vector"]
+                add_chunks.append(ChunkScorePair(id=id, chunk=Chunk(
+                    id=id, path=chunk_path, type=type, parent=parent,
+                    start_char=start_char, end_char=end_char,
+                    content=content, content_vector=vector), score=0))
+                # print()
+                # print(add_chunks[-1])
+                # print()
+        else:
+            continue
+
+        database_ingest_out += add_chunks
+
+    return database_ingest_out
 
 
 # print()

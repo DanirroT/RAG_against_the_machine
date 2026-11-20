@@ -9,7 +9,7 @@ from .holder_classes import (InputHolder, DefFunctException,
                              RagDataset, MinimalSearchResults, MinimalAnswer,
                              StudentSearchResults, MinimalSource,
                              StudentSearchResultsAndAnswer)
-from .input import (val_args, get_from_json_file,
+from .input import (val_args, get_from_json_file, load_ingest_files,
                     error_processing, create_dir, create_file)
 from .ingestor_class import Ingestor
 from .search_classes import StrSearcher, FileSearcher
@@ -23,7 +23,7 @@ print("All Imports done\n")
 __all__: list[str] = [
     "rag_code_base_llm", "Small_LLM_ModelBaseProtocol",
     "val_args", "get_from_json_file", "error_processing",
-    "create_file", "create_dir",
+    "create_file", "create_dir", "load_ingest_files",
     "InputHolder", "FileHolder", "PyHolder", "MDHolder", "MDSections",
     "OtherHolder", "FunctHolder", "ClassHolder", "MiscHolder",
     "DefFunctException", "Chunk", "ChunkRaw", "ChunkScorePair", "ChunkType",
