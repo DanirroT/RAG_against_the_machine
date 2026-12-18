@@ -1,8 +1,8 @@
 from __future__ import annotations
 from pathlib import Path
 # import json
-from typing import TYPE_CHECKING
-from src import (InputHolder, ChunkScorePair, Chunk,
+from typing import TYPE_CHECKING, Any
+from src import (InputHolder, ChunkScorePair, Chunk, MinimalSearchResults,
                  get_from_json_file, load_ingest_files,
                  UnansweredQuestion, MinimalSource,
                  MinimalAnswer, StudentSearchResults,
@@ -78,8 +78,33 @@ class StrAnswer():
 
         try:
             try:
-                cache = StudentSearchResults(**get_from_json_file(
-                    self.arg_inputs.student_search_results_path))
+                raw = get_from_json_file(
+                    self.arg_inputs.student_search_results_path)
+
+                search_results_raw: dict[str, Any] = raw["search_results"][0]
+
+                # print(f"cache_raw: {type(search_results_raw)}\n\n",
+                #       search_results_raw)
+
+                # print("Extracted:\n\n", e_question_id, e_question,
+                #       e_retrieved_sources, sep="\n\n")
+
+                # print("\n\n")
+                # print("cache_treated:\n\n", search_results)
+
+                # raise Exception("Testing cache search results")
+
+                cache = StudentSearchResults(
+                    search_results=[MinimalSearchResults(
+                        question_id=search_results_raw["question_id"],
+                        question=search_results_raw["question"],
+                        retrieved_sources=[MinimalSource(
+                            path=source["file_path"],
+                            start_char=source["first_character_index"],
+                            end_char=source["last_character_index"])
+                            for source in (
+                                search_results_raw["retrieved_sources"])])],
+                    k=raw["k"])
             except FileNotFoundError:
                 raise CacheException()
 
@@ -128,11 +153,85 @@ class StrAnswer():
         if question is None:
             raise ValueError("no question has been passed by arg_inputs.")
 
-        print()
-        print("Generating answer for question: ", question.question)
-        print()
+        self.gen_instructions(question)
+        instructions_len = len(self.instructions)
+        added_tokens = self.instructions
+
+        # print(f"\aInstructions:\n\n{self._llm.decode(self.instructions)}")
+        # print(f"\n\nInstructions Length: {instructions_len}\n")
+
+        print("\nGenerating answer for question:",
+              question.question, flush=True)
+        # print()
 
         # input("\aLLM Loaded. Press Enter to Continue...")
+
+        answer_str = ""
+        answer_len = 0
+
+        while True:
+
+            logit_results = self._llm.get_logits_from_input_ids(added_tokens)
+
+            # logit_results[25] -= 2  # ':'
+            logit_results[2509] -= 3  # " ['"
+            logit_results[508] -= 3  # ' ['
+            logit_results[364] -= 3  # " '"
+
+            added_tokens.append(logit_results.index(max(logit_results)))
+
+            answer_str += self._llm.decode([added_tokens[-1]])
+
+            print(repr(answer_str), end="\r", flush=True)
+
+            # for i in range(5):
+            #     max_ = max(logit_results)
+            #     index_ = logit_results.index(max_)
+            #     print(f"Logit n{i+1}: {index_:6} -> "
+            #           f"{repr(self._llm.decode([index_]))}\tval: {max_}")
+            #     logit_results[index_] = float("-inf")
+            # print()
+
+            if len(added_tokens) - instructions_len > 100:
+                # Stop if the answer is too long
+                self.final_answer = (answer_str +
+                                     "... [Answer truncated due to length]")
+                break
+
+            finisher1 = ".\n"
+            finisher2 = ".\\n"
+
+            if answer_len != 10:
+                answer_len = len(answer_str)
+            if answer_len > 10:
+                answer_len = 10
+
+            if finisher1 in answer_str[-answer_len:]:
+                end_str = answer_str.find(finisher1) + 1
+                self.final_answer = answer_str[:end_str].strip()
+                break
+
+            if finisher2 in answer_str[-answer_len:]:
+                end_str = answer_str.find(finisher2) + 1
+                self.final_answer = answer_str[:end_str].strip()
+                break
+
+        # print(f"\nFinal Answer:\n{repr(self.final_answer)}\n")
+
+        return MinimalAnswer(
+            question_id=question.question_id,
+            question=question.question,
+            answer=self.final_answer,
+            retrieved_sources=list(map(
+                lambda x: MinimalSource(path=x.path, start_char=x.start_char,
+                                        end_char=x.end_char), self.k_database
+            ))
+        )
+
+    def gen_instructions(self, question: UnansweredQuestion) -> None:
+
+        if not self._llm:
+            return
 
         chunk_context = self._llm.encode(
             "You are a question-answering assistant. "
@@ -168,69 +267,6 @@ class StrAnswer():
 
         self.instructions += (self._llm.encode(
             question.question) + post_question_prompt)
-
-        instructions_len = len(self.instructions)
-
-        # print(f"\aInstructions:\n\n{self._llm.decode(self.instructions)}")
-        # print(f"\n\nInstructions Length: {instructions_len}\n")
-
-        added_tokens = self.instructions
-
-        answer_str = ""
-
-        while True:
-
-            logit_results = self._llm.get_logits_from_input_ids(added_tokens)
-
-            # logit_results[25] -= 2  # ':'
-            logit_results[2509] -= 3  # " ['"
-            logit_results[508] -= 3  # ' ['
-            logit_results[364] -= 3  # " '"
-
-            added_tokens.append(logit_results.index(max(logit_results)))
-
-            answer_str += self._llm.decode([added_tokens[-1]])
-
-            print(repr(answer_str), end="\r")
-
-            # for i in range(5):
-            #     max_ = max(logit_results)
-            #     index_ = logit_results.index(max_)
-            #     print(f"Logit n{i+1}: {index_:6} -> "
-            #           f"{repr(self._llm.decode([index_]))}\tval: {max_}")
-            #     logit_results[index_] = float("-inf")
-            # print()
-
-            if len(added_tokens) - instructions_len > 100:
-                # Stop if the answer is too long
-                self.final_answer = (answer_str +
-                                     "... [Answer truncated due to length]")
-                break
-
-            finisher1 = ".\n"
-            finisher2 = ".\\n"
-
-            if finisher1 in self._llm.decode(added_tokens[-2:]):
-                end_str = answer_str.find(finisher1) + len(finisher1)
-                self.final_answer = answer_str[:end_str].strip()
-                break
-
-            if finisher2 in self._llm.decode(added_tokens[-2:]):
-                end_str = answer_str.find(finisher2) + len(finisher2)
-                self.final_answer = answer_str[:end_str].strip()
-                break
-
-        # print(f"\nFinal Answer:\n{repr(self.final_answer)}\n")
-
-        return MinimalAnswer(
-            question_id=question.question_id,
-            question=question.question,
-            answer=self.final_answer,
-            retrieved_sources=list(map(
-                lambda x: MinimalSource(path=x.path, start_char=x.start_char,
-                                        end_char=x.end_char), self.k_database
-            ))
-        )
 
     def print(self, question: str | None = None) -> None:
 

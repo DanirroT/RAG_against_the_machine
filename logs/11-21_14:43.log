@@ -1,0 +1,25 @@
+All Imports done
+
+
+Loading Ingested Database from: data/processed
+  0%|          | 0/3002 [00:00<?, ?it/s]  7%|▋         | 221/3002 [00:00<00:01, 2207.32it/s] 16%|█▋        | 492/3002 [00:00<00:01, 2457.02it/s] 25%|██▍       | 738/3002 [00:00<00:02, 1086.18it/s] 32%|███▏      | 965/3002 [00:00<00:01, 1345.48it/s] 38%|███▊      | 1153/3002 [00:00<00:01, 1308.39it/s] 44%|████▍     | 1318/3002 [00:01<00:01, 1100.07it/s] 48%|████▊     | 1453/3002 [00:01<00:01, 961.74it/s]  52%|█████▏    | 1567/3002 [00:01<00:01, 955.12it/s] 60%|██████    | 1815/3002 [00:01<00:00, 1280.80it/s] 70%|███████   | 2103/3002 [00:01<00:00, 1653.50it/s] 77%|███████▋  | 2298/3002 [00:01<00:00, 1727.43it/s] 86%|████████▋ | 2594/3002 [00:01<00:00, 2051.20it/s] 94%|█████████▍| 2819/3002 [00:01<00:00, 1587.80it/s]100%|██████████| 3002/3002 [00:02<00:00, 1459.92it/s]
+cache_raw: <class 'dict'>
+
+ {'question_id': 'a750d136-39ff-4fb9-b289-9bdfd81f6e18', 'question': 'what are the Imports for inputs?', 'retrieved_sources': [{'file_path': 'data/to_process/input.py', 'first_character_index': 5569, 'last_character_index': 6573}, {'file_path': 'data/to_process/input.py', 'first_character_index': 5720, 'last_character_index': 6274}, {'file_path': 'data/to_process/input.py', 'first_character_index': 6276, 'last_character_index': 6573}, {'file_path': 'data/to_process/input.py', 'first_character_index': 0, 'last_character_index': 113}, {'file_path': 'data/to_process/input.py', 'first_character_index': 2471, 'last_character_index': 3622}, {'file_path': 'data/to_process/input.py', 'first_character_index': 3625, 'last_character_index': 5047}]}
+Extracted:
+
+
+
+a750d136-39ff-4fb9-b289-9bdfd81f6e18
+
+what are the Imports for inputs?
+
+[{'file_path': 'data/to_process/input.py', 'first_character_index': 5569, 'last_character_index': 6573}, {'file_path': 'data/to_process/input.py', 'first_character_index': 5720, 'last_character_index': 6274}, {'file_path': 'data/to_process/input.py', 'first_character_index': 6276, 'last_character_index': 6573}, {'file_path': 'data/to_process/input.py', 'first_character_index': 0, 'last_character_index': 113}, {'file_path': 'data/to_process/input.py', 'first_character_index': 2471, 'last_character_index': 3622}, {'file_path': 'data/to_process/input.py', 'first_character_index': 3625, 'last_character_index': 5047}]
+
+
+
+cache_treated:
+
+ question_id='a750d136-39ff-4fb9-b289-9bdfd81f6e18' question='what are the Imports for inputs?' retrieved_sources=[MinimalSource(path='data/to_process/input.py', start_char=5569, end_char=6573), MinimalSource(path='data/to_process/input.py', start_char=5720, end_char=6274), MinimalSource(path='data/to_process/input.py', start_char=6276, end_char=6573), MinimalSource(path='data/to_process/input.py', start_char=0, end_char=113), MinimalSource(path='data/to_process/input.py', start_char=2471, end_char=3622), MinimalSource(path='data/to_process/input.py', start_char=3625, end_char=5047)]
+An error has occurred while building 'RAGCodeBaseLLM':
+Testing cache search results

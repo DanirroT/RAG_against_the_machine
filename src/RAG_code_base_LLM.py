@@ -191,8 +191,7 @@ def str_answer(arg_inputs: InputHolder,
                input_dir_str: str, output_file_str: str,
                force_create: bool = False) -> None:
 
-    arg_inputs.student_search_results_path = ("data/output/search_results/"
-                                              "dataset_docs_public.json")
+    arg_inputs.student_search_results_path = ("data/old_search/search.json")
 
     input_dir_path = Path(input_dir_str)
     if not input_dir_path.exists():

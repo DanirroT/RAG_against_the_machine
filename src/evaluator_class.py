@@ -74,10 +74,6 @@ class Evaluator():
                 student_sources.difference(retrieved_sources),
                 retrieved_sources.difference(student_sources)))
 
-            print("yes", llm.encode("yes"), llm.encode("Yes"),
-                  "no", llm.encode("no"), llm.encode("No"),
-                  "incomplete", llm.encode("incomplete"),
-                  llm.encode("Incomplete"))
             question_token = llm.encode(
                 "I need tou to tell me if the following two phrases are the "
                 "same. Answer 'Yes', 'No' or 'Incomplete'. "
@@ -87,9 +83,18 @@ class Evaluator():
 
             question_logits = llm.get_logits_from_input_ids(question_token)
 
-            yes = max(question_logits[4], question_logits[6])
-            no = max(question_logits[5], question_logits[7])
-            incomplete = max(question_logits[8], question_logits[9])
+            yes = max(question_logits[9693], question_logits[9454],
+                      question_logits[9834], question_logits[7414])
+
+            no = max(question_logits[2152], question_logits[2753],
+                     question_logits[902], question_logits[2308])
+
+            incomplete = max(question_logits[258], question_logits[96698],
+                             question_logits[32143], question_logits[758])
+
+            # yes [9693] [9454] [9834] [7414]
+            # no [2152] [2753] [902] [2308]
+            # incomplete [258, 14737], [96698], [32143], [758, 14737]
 
             if yes is max(yes, no, incomplete):
                 answers.append("Yes")

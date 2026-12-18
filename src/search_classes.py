@@ -91,7 +91,7 @@ class StrSearcher():
                 chunk.chunk.id)
 
         if to_print:
-            print("\nGathering Chunks for:", question, "\n")
+            print("\nGathering Chunks for:", question)
             if len(values) > 1000:
                 values = tqdm(values)
 
